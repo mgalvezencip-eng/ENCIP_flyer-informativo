@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instituto Universitario ENCIP</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f4d 50%, #0a0e27 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Smartphone Container */
+        .smartphone {
+            width: 100%;
+            max-width: 400px;
+            height: 850px;
+            background: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 
+                0 0 50px rgba(0, 100, 255, 0.3),
+                inset 0 0 20px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .smartphone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 25px;
+            background: #000;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 10;
+        }
+
+        /* Screen */
+        .screen {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #0a1a4a 0%, #0d2b6e 50%, #0a1a4a 100%);
+            border-radius: 30px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 25px 4px;
+            color: white;
+            font-size: 12px;
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 10px 20px 10px;
+            color: white;
+            position: relative;
+        }
+
+        /* BOTONES BAJADOS PARA NO TAPAR */
+        .menu-btn, .profile-btn {
+            position: absolute;
+            top: 35px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+
+        .menu-btn { left: 15px; }
+        .profile-btn { right: 15px; }
+
+        .welcome {
+            font-size: 20px;
+            font-weight: 500;
+            opacity: 0.95;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            line-height: 1.2;
+            margin: 5px 0;
+        }
+
+        .date-display {
+            font-size: 18px;
+            margin-top: 8px;
+            opacity: 0.95;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 15px 20px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        /* Cards */
+        .card {
+            aspect-ratio: 1;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: inherit;
+            border-radius: 20px;
+            z-index: -1;
+            filter: blur(10px);
+            opacity: 0.7;
+        }
+
+        /* ESTRELLITAS BRILLANTES */
+        .sparkle {
+            position: absolute;
+            color: white;
+            font-size: 16px;
+            animation: sparkle 2s infinite;
+            text-shadow: 0 0 10px white, 0 0 20px white;
+            pointer-events: none;
+        }
+
+        .sparkle:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .sparkle:nth-child(2) { top: 20%; right: 15%; animation-delay: 0.5s; }
+        .sparkle:nth-child(3) { bottom: 15%; left: 20%; animation-delay: 1s; }
+        .sparkle:nth-child(4) { bottom: 20%; right: 10%; animation-delay: 1.5s; }
+
+        @keyframes sparkle {
+            0%, 100% { 
+                opacity: 0; 
+                transform: scale(0) rotate(0deg); 
+            }
+            50% { 
+                opacity: 1; 
+                transform: scale(1) rotate(180deg); 
+            }
+        }
+
+        .card:hover {
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .card-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 10px currentColor);
+        }
+
+        .card-title {
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.3;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Card Colors */
+        .card-blue {
+            background: linear-gradient(135deg, rgba(0, 150, 255, 0.3), rgba(0, 100, 200, 0.5));
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4), inset 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .card-orange {
+            background: linear-gradient(135deg, rgba(255, 100, 0, 0.3), rgba(200, 80, 0, 0.5));
+            border-color: #ff8c00;
+            box-shadow: 0 0 20px rgba(255, 140, 0, 0.4), inset 0 0 20px rgba(255, 140, 0, 0.1);
+        }
+
+        .card-green {
+            background: linear-gradient(135deg, rgba(0, 255, 100, 0.3), rgba(0, 200, 80, 0.5));
+            border-color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.4), inset 0 0 20px rgba(0, 255, 136, 0.1);
+        }
+
+        .card-yellow {
+            background: linear-gradient(135deg, rgba(255, 200, 0, 0.3), rgba(200, 160, 0, 0.5));
+            border-color: #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4), inset 0 0 20px rgba(255, 215, 0, 0.1);
+        }
+
+        .card-gold {
+            background: linear-gradient(135deg, rgba(255, 180, 0, 0.3), rgba(200, 140, 0, 0.5));
+            border-color: #ffb800;
+            box-shadow: 0 0 20px rgba(255, 184, 0, 0.4), inset 0 0 20px rgba(255, 184, 0, 0.1);
+        }
+
+        .card-purple {
+            background: linear-gradient(135deg, rgba(180, 0, 255, 0.3), rgba(140, 0, 200, 0.5));
+            border-color: #da70d6;
+            box-shadow: 0 0 20px rgba(218, 112, 214, 0.4), inset 0 0 20px rgba(218, 112, 214, 0.1);
+        }
+
+        /* BOTÓN FLOTANTE WHATSAPP */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+            z-index: 50;
+            animation: pulse 2s infinite;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(37, 211, 102, 0.6);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+
+        .whatsapp-icon {
+            font-size: 32px;
+            color: white;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(20px);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 5px;
+            height: 5px;
+            background: #00d4ff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00d4ff;
+        }
+
+        /* Modal/Overlay */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1f4d 0%, #0a0e27 100%);
+            border-radius: 30px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 2px solid #00d4ff;
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.3);
+            position: relative;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            color: #ffd700;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* WhatsApp Form Styles */
+        .whatsapp-form {
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffd700;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #25d366;
+            background: rgba(37, 211, 102, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .quick-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-option {
+            background: rgba(37, 211, 102, 0.1);
+            border: 2px solid rgba(37, 211, 102, 0.3);
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .quick-option:hover {
+            background: rgba(37, 211, 102, 0.3);
+            border-color: #25d366;
+            transform: translateY(-2px);
+        }
+
+        .quick-option.selected {
+            background: rgba(37, 211, 102, 0.4);
+            border-color: #25d366;
+            box-shadow: 0 0 15px rgba(37, 211, 102, 0.3);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(37, 211, 102, 0.4);
+        }
+
+        .contact-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #25d366;
+        }
+
+        .contact-info h4 {
+            color: #25d366;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .contact-detail {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .contact-detail:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Test Styles */
+        .test-container {
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #ffd700);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .test-question {
+            font-size: 18px;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        .test-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .test-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .test-option:hover {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: #00d4ff;
+            transform: translateX(8px);
+        }
+
+        .option-letter {
+            background: rgba(0, 212, 255, 0.3);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        /* Results Styles */
+        .results-container {
+            color: white;
+            text-align: center;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            margin: 20px 0;
+        }
+
+        .dominant-style {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 140, 0, 0.2));
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .dominant-title {
+            color: #ffd700;
+            font-size: 24px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dominant-desc {
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .other-styles {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .other-style-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid;
+        }
+
+        .other-style-item.visual { border-left-color: #00d4ff; }
+        .other-style-item.auditivo { border-left-color: #ff8c00; }
+        .other-style-item.kinestesico { border-left-color: #00ff88; }
+
+        .other-style-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .other-style-desc {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .percentage-badge {
+            display: inline-block;
+            background: rgba(0, 212, 255, 0.3);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        /* Info Cards Content */
+        .info-content {
+            color: white;
+        }
+
+        .info-content h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .info-content ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-content li {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+        }
+
+        .info-content li::before {
+            content: '▸';
+            color: #00d4ff;
+            font-size: 20px;
+        }
+
+        .highlight-box {
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 3px solid #00d4ff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .highlight-box p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .workshop-list {
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .workshop-list h4 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .workshop-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .workshop-tag {
+            background: rgba(255, 215, 0, 0.3);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            border: 1px solid rgba(255, 215, 0, 0.5);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.5);
+            border-radius: 3px;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .smartphone {
+                height: 100vh;
+                max-width: 100%;
+                border-radius: 0;
+            }
+            body {
+                padding: 0;
+            }
+            .whatsapp-float {
+                bottom: 90px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="smartphone">
+        <div class="screen">
+            <!-- Status Bar -->
+            <div class="status-bar">
+                <span id="clock">10:00</span>
+                <div class="status-icons">
+                    <span>📶</span>
+                    <span>📡</span>
+                    <span>🔋</span>
+                </div>
+            </div>
+
+            <!-- Header -->
+            <div class="header">
+                <button class="menu-btn">☰</button>
+                <div class="welcome">Bienvenido</div>
+                <h1 class="title">Instituto<br>Universitario ENCIP</h1>
+                <div class="date-display" id="current-date">17 marzo 2026</div>
+                <button class="profile-btn">👤</button>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <div class="grid">
+                    <!-- Licenciaturas - CON BIRRETE -->
+                    <div class="card card-blue" onclick="showInfo('licenciaturas')">
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <div class="card-icon">🎓</div>
+                        <div class="card-title">Licenciaturas e Ingenierías</div>
+                    </div>
+
+                    <!-- Diplomados -->
+                    <div class="card card-orange" onclick="showInfo('diplomados')">
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <div class="card-icon">📜</div>
+                        <div class="card-title">Diplomados</div>
+                    </div>
+
+                    <!-- Preparatoria -->
+                    <div class="card card-green" onclick="showInfo('preparatoria')">
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <div class="card-icon">📚</div>
+                        <div class="card-title">Preparatoria</div>
+                    </div>
+
+                    <!-- Bachillerato - CON LAPTOP -->
+                    <div class="card card-yellow" onclick="showInfo('bachillerato')">
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <div class="card-icon">💻</div>
+                        <div class="card-title">Bachillerato</div>
+                    </div>
+
+                    <!-- Primaria y Secundaria -->
+                    <div class="card card-gold" onclick="showInfo('primaria')">
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <div class="card-icon">🏫</div>
+                        <div class="card-title">Primaria y Secundaria</div>
+                    </div>
+
+                    <!-- Test - CON LIBRO/ESTUDIANDO -->
+                    <div class="card card-purple" onclick="startTest()">
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <span class="sparkle">✨</span>
+                        <div class="card-icon">📖</div>
+                        <div class="card-title">Test: Descubre tu Estilo de Aprendizaje</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <div class="nav-item active" onclick="goHome()">🏠</div>
+                <div class="nav-item" onclick="showInfo('academics')">🎓</div>
+                <div class="nav-item">👆</div>
+                <div class="nav-item">⚙️</div>
+                <div class="nav-item">⚙️</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTÓN FLOTANTE WHATSAPP -->
+    <div class="whatsapp-float" onclick="openWhatsAppForm()">
+        <span class="whatsapp-icon">💬</span>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">✕</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // ACTUALIZAR RELOJ EN TIEMPO REAL
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ACTUALIZAR FECHA ACTUAL
+        function updateDate() {
+            const now = new Date();
+            const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 
+                          'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+            const day = now.getDate();
+            const month = months[now.getMonth()];
+            const year = now.getFullYear();
+            document.getElementById('current-date').textContent = `${day} ${month} ${year}`;
+        }
+        updateDate();
+
+        // DATOS DE CONTACTO
+        const contactData = {
+            nombre: "Marco Gálvez",
+            puesto: "Asesor Educativo",
+            institucion: "Instituto Universitario ENCIP",
+            telAsesor: "55 2268 5235",
+            telInstituto: "55 5821 3101",
+            whatsapp: "5638728525"
+        };
+
+        // DATOS ACTUALIZADOS DE LOS NIVELES EDUCATIVOS
+        const infoData = {
+            licenciaturas: {
+                title: "Licenciaturas e Ingenierías",
+                icon: "🎓",
+                content: `
+                    <h3>Oferta Académica</h3>
+                    <ul>
+                        <li>Lic. en Enfermería</li>
+                        <li>Lic. en Pedagogía</li>
+                        <li>Lic. en Psicología</li>
+                        <li>Lic. en Administración de Empresas</li>
+                        <li>Lic. en Contaduría</li>
+                        <li>Lic. en Derecho</li>
+                        <li>Ing. Industrial</li>
+                        <li>Ing. Sistemas Computacionales</li>
+                    </ul>
+                    <p style="margin-top: 20px; color: #00d4ff;">📅 Inscripciones abiertas todo el año</p>
+                `
+            },
+            diplomados: {
+                title: "Diplomados",
+                icon: "📜",
+                content: `
+                    <h3>Diplomados Disponibles</h3>
+                    <ul>
+                        <li>Diplomado en Inglés A1: Básico inicial (1er semestre)</li>
+                        <li>Diplomado en Inglés A2: Básico superior (2º semestre)</li>
+                        <li>Diplomado en Inglés B1: Preintermedio (3er semestre)</li>
+                        <li>Diplomado en Inglés B2: Intermedio (4º semestre)</li>
+                        <li>Diplomado en Computación (Duración 12 meses)</li>
+                    </ul>
+                `
+            },
+            preparatoria: {
+                title: "Preparatoria",
+                icon: "📚",
+                content: `
+                    <h3>Preparatoria Abierta Plan 22</h3>
+                    <div class="highlight-box">
+                        <p><strong>Duración:</strong> 18 meses</p>
+                        <p><strong>Materias a cursar:</strong> 22</p>
+                    </div>
+                    <ul>
+                        <li>Preparatoria 1 solo examen</li>
+                    </ul>
+                    <div class="highlight-box" style="border-left-color: #00ff88; background: rgba(0, 255, 136, 0.1);">
+                        <p style="color: #00ff88; font-weight: bold; margin-bottom: 10px;">✓ Incluye:</p>
+                        <p>• Gestoría</p>
+                        <p>• Examen</p>
+                        <p>• Guía de estudio</p>
+                        <p>• Certificado</p>
+                    </div>
+                `
+            },
+            bachillerato: {
+                title: "Bachillerato",
+                icon: "💻",
+                content: `
+                    <h3>Modalidades</h3>
+                    <ul>
+                        <li>Bachillerato: 4 meses</li>
+                        <li>Bachillerato: 12 meses</li>
+                        <li>Bachillerato: 18 meses</li>
+                        <li>Bachillerato: 24 meses</li>
+                    </ul>
+                    <p style="margin-top: 15px; color: #00d4ff; font-size: 14px;">
+                        Horario semiescolarizado: los días <strong>"viernes"</strong> son de talleres
+                    </p>
+                    <div class="workshop-list">
+                        <h4>Talleres disponibles:</h4>
+                        <div class="workshop-tags">
+                            <span class="workshop-tag">Inglés</span>
+                            <span class="workshop-tag">Francés</span>
+                            <span class="workshop-tag">Derecho</span>
+                            <span class="workshop-tag">Psicología</span>
+                            <span class="workshop-tag">Administración</span>
+                            <span class="workshop-tag">Marketing Digital</span>
+                        </div>
+                    </div>
+                `
+            },
+            primaria: {
+                title: "Primaria y Secundaria",
+                icon: "🏫",
+                content: `
+                    <h3>Educación Básica</h3>
+                    
+                    <div class="highlight-box">
+                        <p style="color: #ffd700; font-weight: bold; margin-bottom: 8px;">📚 Primaria</p>
+                        <p>Duración: 6 meses</p>
+                        <p style="font-size: 13px; opacity: 0.8; margin-top: 5px;">(Depende de su rendimiento académico)</p>
+                    </div>
+
+                    <div class="highlight-box" style="border-left-color: #ff8c00; background: rgba(255, 140, 0, 0.1);">
+                        <p style="color: #ff8c00; font-weight: bold; margin-bottom: 8px;">📖 Secundaria</p>
+                        <p>Duración: 6 meses</p>
+                        <p style="font-size: 13px; opacity: 0.8; margin-top: 5px;">(Depende de su rendimiento académico)</p>
+                    </div>
+                `
+            }
+        };
+
+        // Test de 20 preguntas optimizadas
+        const testQuestions = [
+            {
+                question: "Cuando aprendes algo nuevo, ¿qué prefieres hacer?",
+                options: [
+                    { text: "Ver diagramas, imágenes o videos explicativos", type: "visual" },
+                    { text: "Escuchar explicaciones detalladas", type: "auditivo" },
+                    { text: "Practicar y experimentar directamente", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "En una reunión social, ¿qué notas primero?",
+                options: [
+                    { text: "La vestimenta y lenguaje corporal", type: "visual" },
+                    { text: "El tono de voz y conversaciones", type: "auditivo" },
+                    { text: "Las sensaciones y energía del ambiente", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "Cuando estudias para un examen, ¿qué técnica usas?",
+                options: [
+                    { text: "Mapas mentales y resúmenes con colores", type: "visual" },
+                    { text: "Grabar audios y escuchar repetidamente", type: "auditivo" },
+                    { text: "Caminar mientras repaso o usar tarjetas", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "¿Qué tipo de actividades disfrutas más?",
+                options: [
+                    { text: "Arte, fotografía o diseño gráfico", type: "visual" },
+                    { text: "Música, podcasts o conversaciones", type: "auditivo" },
+                    { text: "Deportes, danza o manualidades", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "Cuando das direcciones a alguien, ¿cómo lo haces?",
+                options: [
+                    { text: "Dibujo un mapa o describo puntos de referencia visuales", type: "visual" },
+                    { text: "Explico paso a paso verbalmente", type: "auditivo" },
+                    { text: "Acompaño a la persona mostrando el camino", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "¿Cómo prefieres recibir instrucciones de un trabajo nuevo?",
+                options: [
+                    { text: "Un manual con imágenes y diagramas", type: "visual" },
+                    { text: "Una explicación verbal detallada", type: "auditivo" },
+                    { text: "Que me muestren haciéndolo una vez", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "Cuando lees un libro, ¿qué haces?",
+                options: [
+                    { text: "Imagino las escenas como si fuera una película", type: "visual" },
+                    { text: "Leo en voz alta o escucho audiolibros", type: "auditivo" },
+                    { text: "Me muevo o gesticulo mientras leo", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "¿Qué te ayuda más a concentrarte?",
+                options: [
+                    { text: "Un ambiente ordenado y visualmente agradable", type: "visual" },
+                    { text: "Música de fondo o silencio total", type: "auditivo" },
+                    { text: "Estar cómodo y poder moverme", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "Cuando tienes un problema, ¿cómo lo resuelves?",
+                options: [
+                    { text: "Hago un diagrama o lista visual", type: "visual" },
+                    { text: "Hablo con alguien para pensar en voz alta", type: "auditivo" },
+                    { text: "Pruebo diferentes soluciones hasta encontrar la correcta", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "¿Qué recuerdas mejor de una película?",
+                options: [
+                    { text: "Las escenas visuales y efectos especiales", type: "visual" },
+                    { text: "La música y los diálogos", type: "auditivo" },
+                    { text: "Las emociones que me generó", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "En una clase o conferencia, ¿qué haces?",
+                options: [
+                    { text: "Tomo notas usando colores y dibujos", type: "visual" },
+                    { text: "Escucho atentamente y hago preguntas", type: "auditivo" },
+                    { text: "Participo en actividades prácticas", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "¿Cómo prefieres aprender a usar un nuevo aparato?",
+                options: [
+                    { text: "Leyendo el manual con imágenes", type: "visual" },
+                    { text: "Viendo un tutorial en video con explicación", type: "auditivo" },
+                    { text: "Tocando botones y experimentando", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "Cuando viajas a un lugar nuevo, ¿qué haces?",
+                options: [
+                    { text: "Estudio el mapa antes de salir", type: "visual" },
+                    { text: "Pido direcciones verbales detalladas", type: "auditivo" },
+                    { text: "Uso el GPS y voy explorando", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "¿Qué tipo de juegos prefieres?",
+                options: [
+                    { text: "Rompecabezas visuales o videojuegos", type: "visual" },
+                    { text: "Juegos de palabras o trivia", type: "auditivo" },
+                    { text: "Deportes o juegos de mesa físicos", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "Cuando escribes, ¿qué haces?",
+                options: [
+                    { text: "Uso diferentes colores y organizo visualmente", type: "visual" },
+                    { text: "Dicto o leo en voz alta lo que escribo", type: "auditivo" },
+                    { text: "Escribo borradores y los reviso físicamente", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "¿Qué te molesta más en un ambiente de estudio?",
+                options: [
+                    { text: "Desorden visual o luces inadecuadas", type: "visual" },
+                    { text: "Ruidos fuertes o interrupciones verbales", type: "auditivo" },
+                    { text: "Silla incómoda o no poder moverme", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "¿Cómo tomas decisiones importantes?",
+                options: [
+                    { text: "Hago una lista de pros y contras visual", type: "visual" },
+                    { text: "Consulto con otros y escucho opiniones", type: "auditivo" },
+                    { text: "Confío en mi intuición y sensaciones", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "¿Qué tipo de presentaciones prefieres?",
+                options: [
+                    { text: "Con muchas imágenes, gráficos y colores", type: "visual" },
+                    { text: "Con explicaciones claras y diálogo", type: "auditivo" },
+                    { text: "Con demostraciones prácticas", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "Cuando conoces a alguien nuevo, ¿qué recuerdas?",
+                options: [
+                    { text: "Su rostro y apariencia física", type: "visual" },
+                    { text: "Su nombre y cómo habla", type: "auditivo" },
+                    { text: "Cómo me hizo sentir", type: "kinestesico" }
+                ]
+            },
+            {
+                question: "¿Qué actividad te relaja más?",
+                options: [
+                    { text: "Ver películas o arte", type: "visual" },
+                    { text: "Escuchar música o conversar", type: "auditivo" },
+                    { text: "Hacer ejercicio o actividades manuales", type: "kinestesico" }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = { visual: 0, auditivo: 0, kinestesico: 0 };
+
+        function showInfo(key) {
+            const data = infoData[key];
+            if (!data) return;
+            
+            const modalBody = document.getElementById('modal-body');
+            modalBody.innerHTML = `
+                <div class="modal-header">
+                    <div style="font-size: 48px; margin-bottom: 10px;">${data.icon}</div>
+                    <h2 class="modal-title">${data.title}</h2>
+                </div>
+                <div class="info-content">
+                    ${data.content}
+                </div>
+            `;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        // FUNCIÓN PARA ABRIR FORMULARIO DE WHATSAPP
+        function openWhatsAppForm() {
+            const modalBody = document.getElementById('modal-body');
+            modalBody.innerHTML = `
+                <div class="whatsapp-form">
+                    <div class="modal-header">
+                        <div style="font-size: 48px; margin-bottom: 10px;">💬</div>
+                        <h2 class="modal-title">Solicitar Información</h2>
+                        <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-top: 5px;">
+                            Completa el formulario y te contactaremos por WhatsApp
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">¿Qué información necesitas?</label>
+                        <div class="quick-options">
+                            <div class="quick-option" onclick="selectQuickOption(this, 'Licenciaturas')">🎓 Licenciaturas</div>
+                            <div class="quick-option" onclick="selectQuickOption(this, 'Diplomados')">📜 Diplomados</div>
+                            <div class="quick-option" onclick="selectQuickOption(this, 'Preparatoria')">📚 Preparatoria</div>
+                            <div class="quick-option" onclick="selectQuickOption(this, 'Bachillerato')">💻 Bachillerato</div>
+                            <div class="quick-option" onclick="selectQuickOption(this, 'Primaria/Secundaria')">🏫 Primaria/Sec.</div>
+                            <div class="quick-option" onclick="selectQuickOption(this, 'Costos y Horarios')">💰 Costos/Horarios</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Tu Nombre</label>
+                        <input type="text" class="form-input" id="userName" placeholder="Ej: Juan Pérez">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Teléfono de Contacto</label>
+                        <input type="tel" class="form-input" id="userPhone" placeholder="Ej: 55 1234 5678">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Mensaje (Opcional)</label>
+                        <textarea class="form-textarea" id="userMessage" placeholder="Escribe aquí cualquier duda específica..."></textarea>
+                    </div>
+
+                    <button class="send-btn" onclick="sendWhatsAppMessage()">
+                        <span>📱</span> Enviar por WhatsApp
+                    </button>
+
+                    <div class="contact-info">
+                        <h4>📞 Datos de Contacto Directo</h4>
+                        <div class="contact-detail">
+                            <span>👤</span>
+                            <div>
+                                <strong>${contactData.nombre}</strong><br>
+                                <small>${contactData.puesto}</small>
+                            </div>
+                        </div>
+                        <div class="contact-detail">
+                            <span>📱</span>
+                            <span>WhatsApp: ${contactData.whatsapp}</span>
+                        </div>
+                        <div class="contact-detail">
+                            <span>☎️</span>
+                            <span>Tel. Asesor: ${contactData.telAsesor}</span>
+                        </div>
+                        <div class="contact-detail">
+                            <span>🏢</span>
+                            <span>Tel. Instituto: ${contactData.telInstituto}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        let selectedInterest = '';
+
+        function selectQuickOption(element, interest) {
+            // Remover selección previa
+            document.querySelectorAll('.quick-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            // Agregar selección actual
+            element.classList.add('selected');
+            selectedInterest = interest;
+        }
+
+        function sendWhatsAppMessage() {
+            const name = document.getElementById('userName').value || 'No especificado';
+            const phone = document.getElementById('userPhone').value || 'No especificado';
+            const message = document.getElementById('userMessage').value || '';
+            const interest = selectedInterest || 'Información general';
+
+            // Crear mensaje estructurado
+            const fullMessage = `*SOLICITUD DE INFORMACIÓN - INSTITUTO UNIVERSITARIO ENCIP*%0A%0A` +
+                `*Interés:* ${interest}%0A` +
+                `*Nombre:* ${name}%0A` +
+                `*Teléfono:* ${phone}%0A` +
+                `*Mensaje:* ${message || 'Ninguno'}%0A%0A` +
+                `*Fecha de solicitud:* ${new Date().toLocaleDateString('es-ES')}%0A%0A` +
+                `Por favor envíenme información sobre:${getInfoDetails(interest)}`;
+
+            // Abrir WhatsApp
+            const whatsappUrl = `https://wa.me/52${contactData.whatsapp}?text=${fullMessage}`;
+            window.open(whatsappUrl, '_blank');
+            
+            closeModal();
+        }
+
+        function getInfoDetails(interest) {
+            const details = {
+                'Licenciaturas': '%0A- Plan de estudios%0A- Costos por semestre%0A- Requisitos de inscripción%0A- Horarios disponibles%0A- Duración de la carrera',
+                'Diplomados': '%0A- Contenido del diplomado%0A- Costos%0A- Duración%0A- Requisitos%0A- Fechas de inicio',
+                'Preparatoria': '%0A- Plan 22 detalles%0A- Costo total%0A- Incluye gestoría y examen%0A- Tiempo de entrega de certificado',
+                'Bachillerato': '%0A- Modalidades (4, 12, 18, 24 meses)%0A- Costos por modalidad%0A- Talleres de viernes%0A- Requisitos',
+                'Primaria/Secundaria': '%0A- Duración (6 meses)%0A- Costos%0A- Requisitos de inscripción%0A- Proceso de acreditación',
+                'Costos y Horarios': '%0A- Lista de precios actualizada%0A- Horarios disponibles%0A- Formas de pago%0A- Descuentos o promociones',
+                'Información general': '%0A- Toda la oferta educativa%0A- Ubicación%0A- Proceso de inscripción'
+            };
+            return details[interest] || details['Información general'];
+        }
+
+        function startTest() {
+            currentQuestion = 0;
+            answers = { visual: 0, auditivo: 0, kinestesico: 0 };
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const modalBody = document.getElementById('modal-body');
+            const progress = ((currentQuestion) / testQuestions.length) * 100;
+            
+            if (currentQuestion >= testQuestions.length) {
+                showResults();
+                return;
+            }
+
+            const q = testQuestions[currentQuestion];
+            modalBody.innerHTML = `
+                <div class="test-container">
+                    <div class="modal-header">
+                        <h2 class="modal-title">Test de Estilo de Aprendizaje</h2>
+                        <p style="color: rgba(255,255,255,0.7); margin-top: 5px;">
+                            Pregunta ${currentQuestion + 1} de ${testQuestions.length}
+                        </p>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                    </div>
+                    <div class="test-question">${q.question}</div>
+                    <div class="test-options">
+                        ${q.options.map((opt, idx) => `
+                            <button class="test-option" onclick="answer('${opt.type}')">
+                                <span class="option-letter">${String.fromCharCode(65 + idx)}</span>
+                                ${opt.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function answer(type) {
+            answers[type]++;
+            currentQuestion++;
+            showQuestion();
+        }
+
+        function showResults() {
+            const modalBody = document.getElementById('modal-body');
+            const total = answers.visual + answers.auditivo + answers.kinestesico;
+            
+            const percentages = {
+                visual: Math.round((answers.visual / total) * 100),
+                auditivo: Math.round((answers.auditivo / total) * 100),
+                kinestesico: Math.round((answers.kinestesico / total) * 100)
+            };
+
+            const sorted = Object.entries(percentages).sort((a, b) => b[1] - a[1]);
+            const dominant = sorted[0][0];
+            const second = sorted[1][0];
+            const third = sorted[2][0];
+
+            const styleInfo = {
+                visual: {
+                    icon: "👁️",
+                    title: "Visual",
+                    color: "#00d4ff",
+                    desc: "Eres una persona que aprende principalmente a través de imágenes, colores, diagramas y organización visual. Tu mente funciona como una cámara fotográfica, captando detalles visuales que otros no notan.",
+                    characteristics: [
+                        "Recuerdas mejor lo que ves que lo que escuchas",
+                        "Te gusta tomar notas usando colores y mapas mentales",
+                        "Prefieres leer en silencio antes que escuchar explicaciones",
+                        "Tienes buen sentido de la orientación espacial",
+                        "Te gusta el arte, el diseño y la estética"
+                    ],
+                    strategies: [
+                        "Usa resaltadores de colores diferentes para cada tema",
+                        "Crea mapas mentales y diagramas de flujo",
+                        "Busca videos educativos con buena producción visual",
+                        "Organiza tu espacio de estudio de manera estética",
+                        "Usa tarjetas de estudio con imágenes"
+                    ]
+                },
+                auditivo: {
+                    icon: "👂",
+                    title: "Auditivo",
+                    color: "#ff8c00",
+                    desc: "Eres una persona que aprende mejor a través del sonido, el ritmo, la música y las conversaciones. Tu memoria auditiva te permite recordar conversaciones exactas y tonos de voz.",
+                    characteristics: [
+                        "Recuerdas nombres pero olvidas rostros fácilmente",
+                        "Te gusta hablar mientras piensas o estudias",
+                        "Eres sensible a ruidos y música de fondo",
+                        "Prefieres conferencias y discusiones grupales",
+                        "Tienes facilidad para aprender idiomas"
+                    ],
+                    strategies: [
+                        "Graba tus propios audios de estudio",
+                        "Participa en grupos de estudio y debates",
+                        "Lee en voz alta cuando estudies solo",
+                        "Usa mnemotecnia auditiva y canciones",
+                        "Busca podcasts y audiolibros educativos"
+                    ]
+                },
+                kinestesico: {
+                    icon: "✋",
+                    title: "Kinestésico",
+                    color: "#00ff88",
+                    desc: "Eres una persona que aprende haciendo, moviéndote y experimentando. Tu cuerpo y tus sensaciones son tu principal vía de aprendizaje. Necesitas el contacto físico con lo que estudias.",
+                    characteristics: [
+                        "Te cuesta estar sentado por mucho tiempo",
+                        "Gesticulas mucho al hablar",
+                        "Prefieres actividades prácticas sobre teoría",
+                        "Aprendes mejor con ensayo y error",
+                        "Tienes buena coordinación motriz"
+                    ],
+                    strategies: [
+                        "Estudia caminando o en movimiento",
+                        "Usa modelos físicos y material manipulable",
+                        "Haz pausas activas cada 25-30 minutos",
+                        "Aplica lo aprendido en proyectos prácticos",
+                        "Usa tarjetas que puedas ordenar y mover"
+                    ]
+                }
+            };
+
+            const dominantInfo = styleInfo[dominant];
+            const secondInfo = styleInfo[second];
+            const thirdInfo = styleInfo[third];
+
+            modalBody.innerHTML = `
+                <div class="results-container">
+                    <h2 class="modal-title">¡Tu Perfil de Aprendizaje!</h2>
+                    
+                    <div class="chart-container">
+                        <canvas id="resultsChart"></canvas>
+                    </div>
+
+                    <div class="dominant-style">
+                        <div class="dominant-title">
+                            ${dominantInfo.icon} Tu Estilo Dominante: ${dominantInfo.title}
+                            <span class="percentage-badge">${percentages[dominant]}%</span>
+                        </div>
+                        <div class="dominant-desc">
+                            <p style="margin-bottom: 15px;"><strong>${dominantInfo.desc}</strong></p>
+                            
+                            <p style="color: #ffd700; margin-bottom: 10px;">🎯 Características principales:</p>
+                            <ul style="margin-left: 20px; margin-bottom: 15px; line-height: 1.8;">
+                                ${dominantInfo.characteristics.map(c => `<li>${c}</li>`).join('')}
+                            </ul>
+                            
+                            <p style="color: #00d4ff; margin-bottom: 10px;">💡 Estrategias recomendadas para ti:</p>
+                            <ul style="margin-left: 20px; line-height: 1.8;">
+                                ${dominantInfo.strategies.map(s => `<li>${s}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="other-styles">
+                        <h3 style="color: white; margin-bottom: 15px; text-align: center;">Otros Canales de Aprendizaje</h3>
+                        <p style="text-align: center; margin-bottom: 20px; opacity: 0.8; font-size: 14px;">
+                            Aunque tu estilo dominante es ${dominantInfo.title}, también puedes potenciar tu aprendizaje desarrollando estos canales:
+                        </p>
+
+                        <div class="other-style-item ${second}">
+                            <div class="other-style-title" style="color: ${secondInfo.color}">
+                                ${secondInfo.icon} ${secondInfo.title} - ${percentages[second]}%
+                            </div>
+                            <div class="other-style-desc">
+                                <strong>Cómo aprovecharlo:</strong> ${getComplementaryStrategy(second, dominant)}
+                            </div>
+                        </div>
+
+                        <div class="other-style-item ${third}">
+                            <div class="other-style-title" style="color: ${thirdInfo.color}">
+                                ${thirdInfo.icon} ${thirdInfo.title} - ${percentages[third]}%
+                            </div>
+                            <div class="other-style-desc">
+                                <strong>Cómo aprovecharlo:</strong> ${getComplementaryStrategy(third, dominant)}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.05); border-radius: 15px; padding: 15px; margin-top: 20px; text-align: left;">
+                        <p style="color: #ffd700; font-weight: bold; margin-bottom: 10px;">🎓 Recomendación para tu éxito académico:</p>
+                        <p style="font-size: 14px; line-height: 1.6;">
+                            ${getPersonalizedRecommendation(dominant, second)}
+                        </p>
+                    </div>
+
+                    <button class="restart-btn" onclick="startTest()">Realizar Test Nuevamente</button>
+                    <button class="restart-btn" onclick="closeModal()" style="background: linear-gradient(135deg, #da70d6, #9932cc); margin-top: 10px;">
+                        Explorar Oferta Académica
+                    </button>
+                </div>
+            `;
+
+            setTimeout(() => {
+                const ctx = document.getElementById('resultsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Visual', 'Auditivo', 'Kinestésico'],
+                        datasets: [{
+                            data: [percentages.visual, percentages.auditivo, percentages.kinestesico],
+                            backgroundColor: [
+                                'rgba(0, 212, 255, 0.8)',
+                                'rgba(255, 140, 0, 0.8)',
+                                'rgba(0, 255, 136, 0.8)'
+                            ],
+                            borderColor: [
+                                '#00d4ff',
+                                '#ff8c00',
+                                '#00ff88'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: 'white',
+                                    padding: 15,
+                                    font: { size: 12 }
+                                }
+                            }
+                        },
+                        animation: {
+                            animateScale: true,
+                            animateRotate: true
+                        }
+                    }
+                });
+            }, 100);
+        }
+
+        function getComplementaryStrategy(style, dominant) {
+            const strategies = {
+                visual: {
+                    visual: "Continúa usando imágenes y diagramas para reforzar tu aprendizaje.",
+                    auditivo: "Agrega colores y diagramas a tus notas de audio. Visualiza conceptos mientras escuchas.",
+                    kinestesico: "Dibuja lo que estás haciendo. Crea modelos visuales de conceptos abstractos."
+                },
+                auditivo: {
+                    visual: "Lee en voz alta el material escrito. Graba tus resúmenes visuales explicándolos.",
+                    auditivo: "Aprovecha discusiones grupales y explica lo aprendido a otros.",
+                    kinestesico: "Narra tus acciones mientras practicas. Usa ritmos o canciones para recordar movimientos."
+                },
+                kinestesico: {
+                    visual: "Crea maquetas o modelos físicos de lo que ves en imágenes. Toca y manipula el material de estudio.",
+                    auditivo: "Gesticula mientras escuchas. Camina mientras repitas información en voz alta.",
+                    kinestesico: "Mantén el movimiento constante. Usa técnicas de aprendizaje experiencial."
+                }
+            };
+            return strategies[style][dominant] || "Combina diferentes métodos para potenciar tu aprendizaje.";
+        }
+
+        function getPersonalizedRecommendation(dominant, second) {
+            const recommendations = {
+                visual_auditivo: "Eres excelente procesando información tanto visual como auditiva. Aprovecha videos educativos, presentaciones con narración, y participa en clases donde haya proyecciones y discusión.",
+                visual_kinestesico: "Combina el dibujo y la acción física. Crea maquetas, usa plastilina para modelar conceptos, o dibuja mientras te mueves. El aprendizaje basado en proyectos es ideal para ti.",
+                auditivo_kinestesico: "Eres una persona dinámica que aprende hablando y haciendo. Participa en debates, grupos de estudio activos, y busca oportunidades de aprender mediante la enseñanza a otros.",
+                visual_visual: "Fortalece tu canal visual al máximo. Busca carreras relacionadas con diseño, arquitectura, artes visuales o ingenierías donde la visualización espacial es clave.",
+                auditivo_auditivo: "Desarrolla tu talento auditivo en carreras como derecho, comunicación, pedagogía o música. Tu habilidad para el lenguaje y la expresión oral es tu mayor fortaleza.",
+                kinestesico_kinestesico: "Busca carreras prácticas como medicina, ingenierías, deportes o artes escénicas. Necesitas el contacto físico con lo que estudias para dominarlo completamente."
+            };
+            
+            const key = `${dominant}_${second}`;
+            return recommendations[key] || "Tu perfil es único. En el Instituto Universitario ENCIP te ayudaremos a desarrollar estrategias personalizadas para maximizar tu potencial de aprendizaje.";
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function goHome() {
+            closeModal();
+            document.querySelector('.main-content').scrollTop = 0;
+        }
+
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>
